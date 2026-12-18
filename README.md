@@ -105,6 +105,44 @@ El programa:
 
 La cam atiende **un solo cliente de video a la vez**: si tenés el stream abierto en el navegador, cerralo antes de correr el script.
 
+## 3. Interfaz para ver y procesar el video
+
+```
+python interfaz.py 192.168.0.50
+```
+
+Si no le pasás la IP, la escribís en la ventana; se acuerda de la última. Con `python interfaz.py webcam` usa la cámara de la compu, para probar el procesamiento sin la ESP32-CAM.
+
+- **Pestaña Procesamiento:** elegís un modo (Original, Gris, Bordes, Detectar color, Movimiento, YOLO o *Mi procesamiento*) y lo ajustás con sus perillas. *Ver original al lado* muestra las dos imágenes juntas.
+- **Pestaña Cámara:** resolución, calidad, brillo, contraste, saturación, flash, espejo y dar vuelta. Es lo mismo que la página web de la cam.
+- **Sacar foto** guarda en `fotos/` la imagen original y, si hay un modo activo, también la procesada. **Grabar video** guarda en `grabaciones/` lo que se ve.
+- **Resultado** muestra lo que devuelve el modo, por ejemplo dónde está el objeto de color. La barra de abajo muestra la resolución, cuántas imágenes llegan por segundo, cuánto pesa cada una y cuánto tarda el procesamiento.
+
+### Trabajar el video
+
+Todo el procesamiento está en [`procesamiento.py`](procesamiento.py). Cada modo es una función que recibe la imagen y devuelve la imagen procesada. Puede devolver además un texto, que aparece en *Resultado*:
+
+```python
+@modo("Blanco y negro", umbral=(0, 255, 128))   # perilla = (mínimo, máximo, inicial)
+def blanco_y_negro(img, p):
+    gris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    _, bn = cv2.threshold(gris, p.umbral, 255, cv2.THRESH_BINARY)
+    return bn, f"Umbral en {p.umbral}"
+```
+
+Guardá el archivo y la interfaz lo recarga sola, sin cerrarla. Si el código tiene un error, lo muestra en rojo y sigue andando con la versión anterior. Para arrancar, editá el modo *Mi procesamiento*.
+
+El modo YOLO necesita `pip install ultralytics` (una sola vez). La primera vez baja el modelo, de unos 6 MB.
+
+Archivos:
+
+| Archivo | Qué hace |
+|---|---|
+| `interfaz.py` | La ventana |
+| `procesamiento.py` | Los modos: **acá se trabaja** |
+| `espcam.py` | Recibe el video y cambia la configuración de la cam |
+| `ver_espcam.py` | Visor simple, sin interfaz |
+
 ## Problemas comunes
 
 | Síntoma | Qué revisar |

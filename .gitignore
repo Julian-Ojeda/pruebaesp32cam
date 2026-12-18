@@ -4,3 +4,6 @@ fotos/
 .venv/
 venv/
 .vscode/
+grabaciones/
+ultima_ip.txt
+*.pt
